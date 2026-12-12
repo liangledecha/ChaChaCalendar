@@ -548,8 +548,10 @@ public final class MainActivity extends Activity {
         String dateText = selected.getYear() == now.getYear()
                 ? String.format(Locale.CHINA, "%d月%d日", selected.getMonthValue(), selected.getDayOfMonth())
                 : String.format(Locale.CHINA, "%d年%d月%d日", selected.getYear(), selected.getMonthValue(), selected.getDayOfMonth());
-        summary.setText(difference == 0 ? "今天  " + dateText
-                : difference > 0 ? difference + "天后  " + dateText : (-difference) + "天前  " + dateText);
+        LunarDateUtils.LunarDate lunar = LunarDateUtils.fromSolar(selected);
+        String dateWithLunar = dateText + "  " + LunarDateUtils.format(lunar.month, lunar.day, lunar.leapMonth);
+        summary.setText(difference == 0 ? "今天  " + dateWithLunar
+                : difference > 0 ? difference + "天后  " + dateWithLunar : (-difference) + "天前  " + dateWithLunar);
     }
 
     /** 以月历选中日期为基准，严格按提前显示天数生成下半区列表。 */

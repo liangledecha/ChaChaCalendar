@@ -16,5 +16,18 @@
         <item name="android:navigationBarColor">#141A18</item>
         <item name="android:statusBarColor">#141A18</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <!-- 部分厂商会把系统 AlertDialog 强制套用浅色窗口；显式指定深色对话框，
+             避免表单背景变白后与应用动态浅色文字对比不足。 -->
+        <item name="android:alertDialogTheme">@style/AppTheme.Night.Dialog</item>
+        <item name="android:dialogTheme">@style/AppTheme.Night.Dialog</item>
+    </style>
+
+    <style name="AppTheme.Night.Dialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">#222B27</item>
+        <item name="android:colorBackground">#222B27</item>
+        <item name="android:textColorPrimary">#E5EEE8</item>
+        <item name="android:textColorSecondary">#AEBBB2</item>
+        <item name="android:colorAccent">#9DBCA3</item>
     </style>
 </resources>

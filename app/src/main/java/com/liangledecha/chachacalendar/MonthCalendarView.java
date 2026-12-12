@@ -96,14 +96,14 @@ public final class MonthCalendarView extends View {
     public YearMonth getMonth() { return month; }
     /** 返回当前选中日期，供下半区计算显示窗口。 */
     public LocalDate getSelectedDate() { return selected; }
-    public void setSelectedDate(LocalDate value) {
-        selected = value; month = YearMonth.from(value); invalidate();
-        if (listener != null) { listener.onDateSelected(selected); listener.onPeriodChanged(); }
-    }
     /** 跳转到指定年月，尽量保留原来的日号，并通知主页面刷新。 */
     public void setMonth(YearMonth value) {
         month = value; selected = safeDate(value.getYear(), value.getMonthValue(), selected.getDayOfMonth()); invalidate();
         if (listener != null) { listener.onDateSelected(selected); listener.onPeriodChanged(); }
+    }
+    public void setSelectedDate(LocalDate date) {
+        selected = date; month = YearMonth.from(date); invalidate();
+        if (listener != null) { listener.onDateSelected(date); listener.onPeriodChanged(); }
     }
     /** 播放动画切换到上一个月。 */
     public void previousMonth() { animateMonth(-1); }
@@ -248,7 +248,7 @@ public final class MonthCalendarView extends View {
             c.drawCircle(cx, top + dp(25), dp(21), paint); paint.setStyle(Paint.Style.FILL);
         }
         paint.setTextAlign(Paint.Align.CENTER); paint.setTextSize(sp(renderedMode == Mode.EXPANDED ? 17 : 18));
-        paint.setColor(isSelected ? Color.WHITE : NightMode.foreground(getContext(), inMonth ? Color.rgb(30,36,51) : Color.rgb(175,180,191)));
+        paint.setColor(dateColor(inMonth, isSelected));
         c.drawText(Integer.toString(date.getDayOfMonth()), cx, top + dp(showLunarDates ? 23 : 29), paint);
         String culturalLabel = culturalLabelMap.get(date);
         boolean hasSubLine = showLunarDates || culturalLabel != null;
@@ -256,10 +256,10 @@ public final class MonthCalendarView extends View {
             // 节日、假日和节气优先占用副行；没有特殊标签时才显示普通农历日号。
             paint.setTextSize(sp(8));
             if (isSelected) paint.setColor(Color.WHITE);
-            else if (culturalLabel != null && culturalLabel.startsWith("休·")) paint.setColor(Color.rgb(224,73,86));
-            else if (culturalLabel != null && culturalLabel.startsWith("班·")) paint.setColor(Color.rgb(224,139,52));
-            else if (culturalLabel != null) paint.setColor(Color.rgb(73,101,210));
-            else paint.setColor(NightMode.foreground(getContext(), inMonth ? Color.rgb(118,125,143) : Color.rgb(190,194,203)));
+            else if (culturalLabel != null && culturalLabel.startsWith("休·")) paint.setColor(NightMode.foreground(getContext(), Color.rgb(224,73,86)));
+            else if (culturalLabel != null && culturalLabel.startsWith("班·")) paint.setColor(NightMode.foreground(getContext(), Color.rgb(224,139,52)));
+            else if (culturalLabel != null) paint.setColor(NightMode.foreground(getContext(), Color.rgb(73,101,210)));
+            else paint.setColor(lunarColor(inMonth));
             c.drawText(culturalLabel == null ? LunarDateUtils.compact(date) : culturalLabel, cx, top + dp(37), paint);
         }
 
@@ -278,6 +278,21 @@ public final class MonthCalendarView extends View {
             paint.setColor(accent);
             c.drawCircle(cx, top + Math.min(height - dp(4), dp(hasSubLine ? 51 : 47)), dp(2.2f), paint);
         }
+    }
+
+    /** 让相邻月份日期在浅色和深色主题下都明显低于本月日期。 */
+    private int dateColor(boolean inMonth, boolean selected) {
+        if (selected) return Color.WHITE;
+        if (NightMode.isNight(getContext()))
+            return inMonth ? Color.rgb(225, 235, 229) : Color.rgb(120, 130, 125);
+        return inMonth ? Color.rgb(30, 36, 51) : Color.rgb(108, 115, 128);
+    }
+
+    /** 农历副行使用与日期数字相同的月份层级，但保持较低字号的可读性。 */
+    private int lunarColor(boolean inMonth) {
+        if (NightMode.isNight(getContext()))
+            return inMonth ? Color.rgb(165, 177, 169) : Color.rgb(96, 106, 101);
+        return inMonth ? Color.rgb(118, 125, 143) : Color.rgb(132, 139, 151);
     }
 
     /**
